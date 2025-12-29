@@ -1,0 +1,29 @@
+type PaiementResponse {
+    success: Boolean!
+    message: String!
+    transactionId: String
+    nouveauSoldeClient: Float
+}
+
+input PaiementInput {
+    telephoneClient: String!
+    telephoneMarchand: String
+    compteMarchandUuid: String
+    montant: Float!
+    referenceCommande: String
+    description: String
+}
+
+type Query {
+    healthCheck: HealthResponse!
+}
+
+type HealthResponse {
+    service: String!
+    status: String!
+    trxEngine: String!
+}
+
+type Mutation {
+    effectuerPaiement(input: PaiementInput!): PaiementResponse!
+}

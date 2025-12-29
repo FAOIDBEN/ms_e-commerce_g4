@@ -5,9 +5,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
-import lombok.Data;
 
-@Data
 public class PaiementRequest {
     
     @NotBlank(message = "Le téléphone client est obligatoire")
@@ -15,9 +13,7 @@ public class PaiementRequest {
              message = "Format téléphone invalide. Exemple: +221771234567")
     private String telephoneClient;
     
-    // On garde les deux options, mais une seule doit être remplie
     private String telephoneMarchand;
-    
     private String compteMarchandUuid;
     
     @Positive(message = "Le montant doit être positif")
@@ -27,15 +23,61 @@ public class PaiementRequest {
     private String referenceCommande;
     private String description;
     
-    // Validation personnalisée : un seul des deux champs doit être rempli
+    // GETTERS ET SETTERS
+    public String getTelephoneClient() { 
+        return telephoneClient; 
+    }
+    
+    public void setTelephoneClient(String telephoneClient) { 
+        this.telephoneClient = telephoneClient; 
+    }
+    
+    public String getTelephoneMarchand() { 
+        return telephoneMarchand; 
+    }
+    
+    public void setTelephoneMarchand(String telephoneMarchand) { 
+        this.telephoneMarchand = telephoneMarchand; 
+    }
+    
+    public String getCompteMarchandUuid() { 
+        return compteMarchandUuid; 
+    }
+    
+    public void setCompteMarchandUuid(String compteMarchandUuid) { 
+        this.compteMarchandUuid = compteMarchandUuid; 
+    }
+    
+    public Float getMontant() { 
+        return montant; 
+    }
+    
+    public void setMontant(Float montant) { 
+        this.montant = montant; 
+    }
+    
+    public String getReferenceCommande() { 
+        return referenceCommande; 
+    }
+    
+    public void setReferenceCommande(String referenceCommande) { 
+        this.referenceCommande = referenceCommande; 
+    }
+    
+    public String getDescription() { 
+        return description; 
+    }
+    
+    public void setDescription(String description) { 
+        this.description = description; 
+    }
+    
     @AssertTrue(message = "Vous devez fournir soit le téléphone marchand, soit l'UUID du compte marchand")
     public boolean isMarchandInfoValid() {
-        // Un seul des deux doit être rempli (XOR logique)
         return (telephoneMarchand != null && !telephoneMarchand.isEmpty()) 
                != (compteMarchandUuid != null && !compteMarchandUuid.isEmpty());
     }
     
-    // Vérifie si on utilise l'UUID
     public boolean isUsingUuid() {
         return compteMarchandUuid != null && !compteMarchandUuid.isEmpty();
     }

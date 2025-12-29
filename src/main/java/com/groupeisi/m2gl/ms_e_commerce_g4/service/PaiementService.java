@@ -1,19 +1,23 @@
 package com.groupeisi.m2gl.ms_e_commerce_g4.service;
 
 import com.groupeisi.m2gl.ms_e_commerce_g4.dto.*;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
 import java.util.UUID;
 
-@Slf4j
 @Service
-@RequiredArgsConstructor
 public class PaiementService {
     
+    private static final Logger log = LoggerFactory.getLogger(PaiementService.class);
+    
     private final TrxEngineClient trxEngineClient;
+    
+    public PaiementService(TrxEngineClient trxEngineClient) {
+        this.trxEngineClient = trxEngineClient;
+    }
     
     /**
      * Méthode principale pour effectuer un paiement
@@ -160,6 +164,7 @@ public class PaiementService {
     /**
      * Calcule le nouveau solde du client (simulation)
      */
+    @SuppressWarnings("unchecked")
     private Float calculateNouveauSolde(Map<String, Object> compteResp, Float montant) {
         try {
             if (compteResp != null && 
@@ -188,7 +193,8 @@ public class PaiementService {
             return true;
         } catch (Exception e) {
             // Vérifie si c'est une erreur 404 (normal) vs une erreur de connexion
-            if (e.getMessage().contains("404") || e.getMessage().contains("Utilisateur non trouve")) {
+            if (e.getMessage() != null && 
+                (e.getMessage().contains("404") || e.getMessage().contains("Utilisateur non trouve"))) {
                 // 404 signifie que Trx-engine répond, mais l'utilisateur n'existe pas
                 // C'est NORMAL pour notre test
                 return true;

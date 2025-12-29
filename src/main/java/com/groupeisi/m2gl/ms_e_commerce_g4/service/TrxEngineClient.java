@@ -1,8 +1,8 @@
 package com.groupeisi.m2gl.ms_e_commerce_g4.service;
 
 import com.groupeisi.m2gl.ms_e_commerce_g4.dto.TransfertDto;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
@@ -10,19 +10,24 @@ import org.springframework.web.client.RestTemplate;
 
 import java.util.Map;
 
-@Slf4j
 @Service
-@RequiredArgsConstructor
 public class TrxEngineClient {
+    
+    private static final Logger log = LoggerFactory.getLogger(TrxEngineClient.class);
     
     private final RestTemplate restTemplate;
     
-    @Value("${trx-engine.base-url}")
+    @Value("${trx-engine.base-url:http://localhost:8089}")
     private String trxEngineBaseUrl;
+    
+    public TrxEngineClient(RestTemplate restTemplate) {
+        this.restTemplate = restTemplate;
+    }
     
     /**
      * Récupère les informations d'un compte par téléphone
      */
+    @SuppressWarnings("rawtypes")
     public Map<String, Object> getCompteByPhone(String telephone) {
         String url = trxEngineBaseUrl + "/api/compte/by-phone/" + telephone;
         log.info("📞 Appel Trx-engine: GET {}", url);
@@ -46,6 +51,7 @@ public class TrxEngineClient {
     /**
      * Effectue un transfert entre deux comptes
      */
+    @SuppressWarnings("rawtypes")
     public Map<String, Object> effectuerTransfert(TransfertDto transfertDto) {
         String url = trxEngineBaseUrl + "/api/transferts";
         log.info("💸 Appel Trx-engine: POST {} - Transfert: {}", url, transfertDto);
@@ -74,6 +80,7 @@ public class TrxEngineClient {
     /**
      * Extrait l'UUID du compte depuis la réponse de Trx-engine
      */
+    @SuppressWarnings("unchecked")
     public String extractCompteUuid(Map<String, Object> compteResponse) {
         if (compteResponse != null && 
             compteResponse.containsKey("data") && 
@@ -90,6 +97,7 @@ public class TrxEngineClient {
     /**
      * Vérifie si un compte est valide (ENABLE)
      */
+    @SuppressWarnings("unchecked")
     public boolean isCompteValide(Map<String, Object> compteResponse) {
         if (compteResponse != null && 
             compteResponse.containsKey("success") && 
